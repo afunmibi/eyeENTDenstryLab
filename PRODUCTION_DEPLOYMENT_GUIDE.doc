@@ -1,0 +1,166 @@
+<html xmlns:o="urn:schemas-microsoft-com:office:office"
+      xmlns:w="urn:schemas-microsoft-com:office:word"
+      xmlns="http://www.w3.org/TR/REC-html40">
+<head>
+<meta charset="utf-8">
+<title>EyeENT HMS SaaS — Production Deployment &amp; Administrator Guide</title>
+<style>
+  @page { size: A4; margin: 20mm; }
+  body { font-family: Calibri, "Segoe UI", Arial, sans-serif; font-size: 11pt; line-height: 1.5; color: #1e293b; }
+  h1 { font-size: 22pt; color: #1d4ed8; border-bottom: 2px solid #2563eb; padding-bottom: 6px; margin-top: 0; }
+  h2 { font-size: 15pt; color: #0f172a; margin-top: 22px; border-left: 4px solid #2563eb; padding-left: 8px; }
+  h3 { font-size: 12pt; color: #1e40af; margin-top: 14px; }
+  p { margin: 6px 0 10px; }
+  ul, ol { margin: 6px 0 12px 22px; }
+  li { margin-bottom: 4px; }
+  pre, code { font-family: Consolas, "Courier New", monospace; background: #f1f5f9; color: #0f172a; }
+  code { padding: 1px 4px; font-size: 10pt; }
+  pre { padding: 10px 12px; border: 1px solid #cbd5e1; font-size: 9.5pt; white-space: pre-wrap; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0 16px; font-size: 10pt; }
+  th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { background: #eff6ff; color: #1e3a8a; font-weight: bold; }
+  .callout { background: #eff6ff; border-left: 4px solid #2563eb; padding: 10px 12px; margin: 12px 0; }
+  .warn { background: #fef3c7; border-left: 4px solid #d97706; padding: 10px 12px; margin: 12px 0; }
+</style>
+</head>
+<body>
+
+<h1>EyeENT HMS SaaS — Production Deployment &amp; Administrator Guide</h1>
+<p><strong>Package:</strong> <code>eyeENTDenstryLab-production.zip</code> &nbsp;|&nbsp; <strong>Stack:</strong> Laravel 13 + React 19 + Vite + MySQL &nbsp;|&nbsp; <strong>Currency:</strong> Nigerian Naira (&#8358; / NGN)</p>
+
+<h2>1. Overview &amp; Included Modules</h2>
+<p>This archive is a complete, multi-tenant Hospital &amp; Clinic Management SaaS platform built for single-specialty clinics, combined specialty packages (e.g., Pharmacy + Dental), and full multi-specialty hospitals. Every clinic operates in an isolated tenant workspace.</p>
+<ul>
+  <li><strong>SaaS Billing &amp; Subscriptions:</strong> Free trial + 1, 3, 6, and 12-month plans paid via bank transfer, adjustable platform pricing, per-client custom pricing, multi-specialty bundle discounts, manual payment recording, and Super Admin approval workflow.</li>
+  <li><strong>Specialty Clinical Modules:</strong> Eye Clinic (including Optical Prescriptions &amp; Eye Surgeries), ENT Clinic, Dental Clinic (including 32-Tooth FDI Odontogram, Treatment Plans &amp; Dental Lab Cases), Cardiology, Psychiatry, Physiotherapy, Radiotherapy, Laboratory, Radiology, and Pharmacy.</li>
+  <li><strong>Pharmacy &amp; Stock Management:</strong> Drug catalog, Point of Sale (POS) with printable &amp; PDF receipts, Supplier Purchase Orders (auto-restocking), Suppliers, Drug Categories, Stock Valuation, and Stock Movement Audit Log.</li>
+  <li><strong>Finance &amp; Nigerian Insurance:</strong> Billing &amp; Invoices with inline Quick Add Patient, Service &amp; Tariff Price List, Client Bank Accounts, Revenue Reports, Payment Transactions Ledger, Audit Logs, and full <strong>NHIA &amp; HMO Management</strong> (Enrollees, PA Codes, automatic HMO vs. Patient Co-Pay split, and 1-click Nigerian HMO defaults).</li>
+  <li><strong>Exports &amp; SEO:</strong> 1-click PDF &amp; CSV exports across 14+ modules, responsive mobile/tablet/desktop UI, and SEO/AI-search-ready landing page (<code>/</code>, <code>/robots.txt</code>, <code>/sitemap.xml</code>, <code>/llms.txt</code>).</li>
+</ul>
+
+<h2>2. Server Requirements</h2>
+<ul>
+  <li><strong>PHP:</strong> 8.3 or higher with extensions: <code>pdo_mysql</code>, <code>mbstring</code>, <code>openssl</code>, <code>tokenizer</code>, <code>xml</code>, <code>ctype</code>, <code>json</code>, <code>bcmath</code>, <code>fileinfo</code>, <code>curl</code>.</li>
+  <li><strong>Database:</strong> MySQL 8.0+ or MariaDB 10.6+.</li>
+  <li><strong>Web Server:</strong> Apache (with <code>mod_rewrite</code> enabled) or Nginx.</li>
+  <li><strong>Note:</strong> Compiled frontend assets (<code>public/build/</code>) and PHP dependencies (<code>vendor/</code>) are already included in this archive, so Node.js and Composer are not required on the production server.</li>
+</ul>
+
+<h2>3. Step-by-Step Deployment</h2>
+
+<h3>Step 1: Upload &amp; Extract</h3>
+<ol>
+  <li>Upload <code>eyeENTDenstryLab-production.zip</code> to your server (e.g., <code>/home/username/eyeent_hms</code> on cPanel or <code>/var/www/eyeent_hms</code> on a VPS).</li>
+  <li>Extract the archive so that <code>artisan</code>, <code>app/</code>, <code>public/</code>, and <code>vendor/</code> are directly inside your project directory.</li>
+  <li>Point your domain or subdomain <strong>Document Root</strong> to the <code>/public</code> subfolder (e.g., <code>/var/www/eyeent_hms/public</code>).</li>
+</ol>
+
+<h3>Step 2: Create Database &amp; Configure <code>.env</code></h3>
+<ol>
+  <li>Create a new MySQL database and database user with full privileges.</li>
+  <li>Copy <code>.env.example</code> to <code>.env</code> in the project root and update the production values:</li>
+</ol>
+<pre>APP_NAME="EyeENT HMS"
+APP_ENV=production
+APP_DEBUG=false
+APP_URL=https://yourdomain.com
+
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=your_production_db
+DB_USERNAME=your_db_user
+DB_PASSWORD=your_strong_db_password
+
+SESSION_DRIVER=file
+CACHE_STORE=file
+QUEUE_CONNECTION=database
+
+SUBSCRIPTION_CURRENCY=NGN
+SUBSCRIPTION_TRIAL_DAYS=14
+PRICE_MONTHLY=50000
+PRICE_QUARTERLY=135000
+PRICE_BIANNUAL=255000
+PRICE_ANNUAL=480000</pre>
+
+<h3>Step 3: Set Permissions &amp; Initialize Laravel</h3>
+<p>Run these commands from the project root directory (via SSH or cPanel Terminal):</p>
+<pre>chmod -R 775 storage bootstrap/cache
+php artisan key:generate --force
+php artisan migrate --force
+php artisan db:seed --class=RoleSeeder --force
+php artisan storage:link
+php artisan optimize</pre>
+
+<div class="callout">
+  <strong>Apache / Nginx Note:</strong> Apache uses <code>public/.htaccess</code> automatically when <code>AllowOverride All</code> is enabled. For Nginx, add <code>try_files $uri $uri/ /index.php?$query_string;</code> inside <code>location /</code>.
+</div>
+
+<h2>4. Create Your Super Admin Account</h2>
+<p>Run the following command once to create your platform Super Admin login (replace the email and password with your own secure credentials):</p>
+<pre>php artisan tinker --execute="
+\$role = App\Models\Role::where('slug', 'admin')->firstOrFail();
+App\Models\User::withoutGlobalScope('tenant')->firstOrCreate(
+    ['email' => 'superadmin@yourdomain.com'],
+    [
+        'tenant_id' => null,
+        'role_id' => \$role->id,
+        'name' => 'Platform Super Admin',
+        'password' => Illuminate\Support\Facades\Hash::make('ChangeThisStrongPassword!'),
+        'is_active' => true,
+        'is_super_admin' => true,
+    ]
+);
+echo 'Super Admin ready.';
+"</pre>
+
+<h2>5. Post-Deployment Platform Setup (Super Admin)</h2>
+<p>Sign in at <code>https://yourdomain.com/login</code> using your Super Admin account, then configure:</p>
+<ol>
+  <li><strong>Global Settings (<code>/super-admin/settings</code>):</strong> Set your Platform Name, Tagline, Support Email/Phone, Company Address, and Platform Receiving Bank Accounts.</li>
+  <li><strong>Pricing &amp; Banks (<code>/super-admin/pricing</code>):</strong> Adjust 1/3/6/12-month subscription prices in Naira (&#8358;), per-specialty price overrides, multi-specialty bundle discount %, and trial days.</li>
+  <li><strong>Clinics Console (<code>/super-admin</code>):</strong> Create/manage clinic tenants, assign custom per-client prices, or change subscribed specialties.</li>
+  <li><strong>Subscription Payments (<code>/super-admin/payments</code>):</strong> Approve clinic-submitted bank transfers or click <strong>+ Record Payment</strong> to log direct transfers manually and extend clinic access immediately.</li>
+</ol>
+
+<h2>6. Clinic Staff Roles &amp; Permissions Matrix</h2>
+<p>Every clinic admin can add staff members under <strong>Administration &rarr; Users</strong> (<code>/users</code>). Each role automatically lands on its dedicated dashboard and sees only its permitted modules:</p>
+<table>
+  <thead>
+    <tr>
+      <th>Role</th>
+      <th>Login Home Page</th>
+      <th>Permitted Modules (within clinic's subscribed specialties)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Admin</strong></td><td>Clinic Primary Dashboard</td><td>Full control of subscribed modules, Users, Clinic Settings, Subscription, Service Prices, Finance &amp; NHIA/HMO</td></tr>
+    <tr><td><strong>Doctor</strong></td><td>Clinic Specialty Dashboard</td><td>Clinical Care, Subscribed Specialty Clinics, Prescriptions, Diagnostics, Messages &amp; Reports</td></tr>
+    <tr><td><strong>Nurse</strong></td><td><code>/queues</code> (or <code>/patients</code>)</td><td>Patients, Visits, Appointments, Queues, Consultations, Prescriptions, Admissions &amp; Messages</td></tr>
+    <tr><td><strong>Accountant / Finance</strong></td><td><code>/billing</code></td><td>Billing &amp; Invoices, NHIA &amp; HMO, Service Prices, Reports, Transactions &amp; Audit Logs, Patients</td></tr>
+    <tr><td><strong>Front Desk Officer / Receptionist</strong></td><td><code>/patients</code></td><td>Patients, Visits, Appointments, Queues, Billing, NHIA &amp; HMO &amp; Messages</td></tr>
+    <tr><td><strong>Cashier</strong></td><td><code>/billing</code> (or <code>/pharmacy/pos</code>)</td><td>Billing, NHIA &amp; HMO, Transactions &amp; Pharmacy POS Checkout</td></tr>
+    <tr><td><strong>Specialists</strong> (Pharmacist, Dentist, Optometrist, Lab Tech, etc.)</td><td>Their Specialty Dashboard</td><td>Strictly scoped to their own specialty module + Patients + Messages</td></tr>
+  </tbody>
+</table>
+
+<h2>7. Quick Setup for Each New Clinic</h2>
+<ol>
+  <li>Register at <code>https://yourdomain.com/register</code>, select one or multiple specialties (e.g., Pharmacy + Dental) or Full Multi-Specialty Hospital, and start the free trial.</li>
+  <li>Go to <strong>Administration &rarr; Settings</strong> (<code>/settings</code>) to enter clinic name, address, phone, and clinic receiving bank accounts.</li>
+  <li>Go to <strong>Finance &rarr; Service Prices</strong> (<code>/service-prices</code>) to set clinic consultation/procedure tariffs in Naira (&#8358;).</li>
+  <li>Go to <strong>Finance &rarr; NHIA &amp; HMO</strong> (<code>/hmo-nhia</code>) &rarr; <strong>Providers</strong> tab and click <strong>Load Nigerian NHIA/HMO Defaults</strong> to add NHIA (90% / 10% co-pay), Hygeia, Reliance, AXA Mansard, Leadway, Avon, Redcare, and LASHMA in one click.</li>
+</ol>
+
+<h2>8. Security &amp; Maintenance Checklist</h2>
+<div class="warn">
+  <ul>
+    <li>Always enable <strong>HTTPS (SSL)</strong> on your production domain (e.g., Let's Encrypt / AutoSSL).</li>
+    <li>Keep <code>APP_DEBUG=false</code> and <code>APP_ENV=production</code> in <code>.env</code>.</li>
+    <li>Schedule daily automated MySQL backups via cPanel or cron.</li>
+    <li>If you ever update <code>.env</code>, run <code>php artisan config:clear &amp;&amp; php artisan optimize</code>.</li>
+  </ul>
+</div>
+
+</body>
+</html>
